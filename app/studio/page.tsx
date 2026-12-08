@@ -1,0 +1,4 @@
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+import { Studio } from '@/components/studio';
+export default function StudioPage(){return <main className="min-h-screen px-5 py-7 md:px-10"><div className="mx-auto max-w-5xl"><Link href="/" className="inline-flex items-center gap-2 text-sm text-zinc-400 hover:text-white"><ArrowLeft size={16}/>На главную</Link><p className="mt-14 text-[10px] tracking-[.25em] text-lime-300">STORYFRAME STUDIO</p><h1 className="mt-3 text-4xl font-medium tracking-tight">Твоя следующая история.</h1><p className="mb-8 mt-3 max-w-xl text-sm leading-6 text-zinc-400">Опиши идею — локальные модели создадут сценарий и подготовят сцены для монтажа.</p><Studio/><p className="mt-4 text-xs text-zinc-500">Запуск генерации требует включённых Ollama, ComfyUI, Piper и отдельного процесса worker.</p></div></main>}
