@@ -1,30 +1,65 @@
 # Storyframe AI Video Studio
 
-An AI-backed video workflow: a prompt is converted to a script and storyboard, generated scene stills, image-to-video clips, speech narration, and a merged MP4. Missing credentials and provider failures are reported; there is no mock media generation.
+Русскоязычная локальная студия мультфильмов и роликов. Проект не обращается к платным AI API и не делает облачный fallback: текст — Ollama, изображения и image-to-video — ComfyUI, речь — Piper, сборка — FFmpeg. Если локальный сервис или модель не настроены, задача завершится понятной ошибкой, а не фиктивным роликом.
 
-## Run locally
+## Важно о бесплатности
 
-Requirements: Node.js 20+, npm, FFmpeg on `PATH`, and persistent writable local storage.
+Приложение не требует API-ключей, подписок, кредитной карты или оплаты inference. Это не означает, что генерация бесплатна по ресурсам: нужны компьютер, электроэнергия, место на диске и, для видео-диффузии, обычно мощная NVIDIA GPU с достаточной VRAM. Пользователь сам устанавливает модели и проверяет их лицензии. Проект намеренно не использует Hugging Face Inference Providers или другие публичные inference API: бесплатные квоты меняются и не гарантируют отсутствие оплаты.
+
+Проверяйте лицензии и системные требования на официальных страницах конкретных весов перед скачиванием/коммерческим использованием. FLUX.1 Schnell, LTX-Video, Wan и голоса Piper/Kokoro — лишь возможные локальные модели, не встроенные автоматически; доступность, лицензия и требования зависят от выбранной версии.
+
+## Установка
+
+Требуется Node.js 20+, npm и FFmpeg (`ffmpeg` в PATH).
 
 ```bash
+git clone https://github.com/mudilaa/Video.git
+cd Video
+git switch copilot/ai-video-generator
 cp .env.example .env
-# Set OpenAI and Replicate credentials and a compatible model version
 npm install
 npm run db:generate
 npm run db:push
+```
+
+### Локальные модели и сервисы
+
+1. Установите Ollama с официального сайта, запустите службу и скачайте локальную текстовую модель, например `ollama pull llama3.2`. Модель Ollama можно заменить через `OLLAMA_TEXT_MODEL`.
+2. Установите ComfyUI локально и запускайте его с API на `http://127.0.0.1:8188`. Создайте и протестируйте два API-workflow: text-to-image и image-to-video. Экспортируйте их из ComfyUI в API format. В узлах workflow замените вводимые пользователем значения строками `__PROMPT__`, `__WIDTH__`, `__HEIGHT__`, `__SEED__`, а в video workflow — имя файла исходного изображения на `__IMAGE_FILENAME__` (при необходимости используйте `__IMAGE_SUBFOLDER__`). Укажите пути к JSON в `.env` через `COMFYUI_IMAGE_WORKFLOW` и `COMFYUI_VIDEO_WORKFLOW`. Совместимость и скачивание моделей определяются самим ComfyUI workflow.
+3. Установите Piper и скачайте подходящую голосовую модель. Укажите executable и путь `.onnx` в `PIPER_EXECUTABLE` и `PIPER_MODEL`. Piper запускается локальным процессом.
+4. Установите FFmpeg. Проверка: `ffmpeg -version`.
+
+Примеры моделей не являются встроенными зависимостями и не обещают работу на любой машине. Веса и дополнительные узлы ComfyUI устанавливаются отдельно по инструкциям соответствующих проектов.
+
+Заполните `.env` локальными адресами и путями. Облачные API keys в конфигурации не предусмотрены.
+
+## Запуск
+
+В первом терминале:
+
+```bash
 npm run dev
-# In a second terminal, start the durable background worker
+```
+
+Во втором терминале, из той же папки:
+
+```bash
 npm run worker
 ```
 
-Open http://localhost:3000. SQLite stores project/scene records. The worker polls queued projects and persists real stage progress. Generated media is saved in `public/generated` and served by Next.js.
+Откройте http://localhost:3000. Страница `/settings` описывает локальные компоненты; `GET /api/settings` проверяет доступность Ollama, ComfyUI, workflows и папки вывода. Страница `/studio` — отдельная форма создания проекта. Генерация начинается после отправки запроса и обрабатывается отдельным worker.
 
-## Provider setup
+## Проверки
 
-- **OpenAI**: get an API key at https://platform.openai.com/api-keys. Server-side adapters use `POST /v1/chat/completions` for a JSON storyboard, `POST /v1/images/generations` for scene images, and `POST /v1/audio/speech` for MP3 narration. Model ids are configurable in `.env`; model availability and image-size support depend on your account. Docs: https://platform.openai.com/docs/api-reference/chat/create, https://platform.openai.com/docs/api-reference/images/create, https://platform.openai.com/docs/api-reference/audio/createSpeech.
-- **Replicate**: get a token at https://replicate.com/account/api-tokens. Select an actual image-to-video model and version on Replicate, set `REPLICATE_VIDEO_VERSION`, and set `REPLICATE_IMAGE_INPUT_FIELD` to the input key documented for that model (often `image`, but model-dependent). The worker uploads input images and creates/polls predictions. Docs: https://replicate.com/docs/reference/http and https://replicate.com/docs/topics/predictions/create-a-prediction. Usage is billed by the provider; a model version is not fabricated in this repository.
-- API keys are only read in server-side code and the worker.
+```bash
+npm run db:generate
+npm run typecheck
+npm run build
+```
 
-## Notes and deployment
+## Ограничения и безопасность
 
-Selected duration guides the storyboard, but actual clip duration and motion depend on the chosen model and may not precisely match the requested runtime. Long videos can incur significant API costs. FFmpeg is required. For production, use a managed database, shared object storage, durable queue, authentication/ownership, rate limits and data cleanup. Do not expose this starter publicly without these safeguards.
+- Публичные сервисы бесплатного inference намеренно не используются; бесплатные облачные тарифы могут иметь квоты, ожидания или менять условия.
+- Image/video workflow ComfyUI должен быть подготовлен пользователем. Для видеомодели нет универсального workflow JSON: nodes, input keys, длительности и VRAM зависят от конкретной модели.
+- Сборка MP4 требует FFmpeg и постоянного хранилища. SQLite и `public/generated` подходят для локального прототипа, не для масштабирования на serverless.
+- Для публикации нужны аккаунты/авторизация, изоляция пользовательских файлов, лимиты запросов и защищённое хранение. Не открывайте локальные API Ollama/ComfyUI в публичную сеть.
