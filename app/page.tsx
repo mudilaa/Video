@@ -1,0 +1,12 @@
+import Link from 'next/link';
+import { ArrowDown, Clapperboard, Film, Sparkles } from 'lucide-react';
+import { Studio, History } from '@/components/studio';
+export default function Home() {
+  return <main className="min-h-screen overflow-hidden">
+    <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-6 md:px-10"><Link href="/" className="flex items-center gap-2 font-semibold tracking-tight"><span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-ink"><Clapperboard size={19}/></span>storyframe<span className="text-accent">.</span></Link><div className="flex items-center gap-2 rounded-full border border-line px-3 py-2 text-xs text-zinc-400"><span className="h-2 w-2 rounded-full bg-accent"/>AI VIDEO STUDIO</div></header>
+    <section className="mx-auto max-w-7xl px-5 pb-12 pt-9 md:px-10 md:pt-20"><div className="mx-auto max-w-4xl text-center"><p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1.5 text-xs text-zinc-400"><Sparkles size={14} className="text-accent"/>YOUR STORY, FRAME BY FRAME</p><h1 className="text-4xl font-semibold leading-[1.08] tracking-[-.05em] md:text-7xl">Make a film from<br className="hidden sm:block"/> <span className="text-accent">one little idea.</span></h1><p className="mx-auto mt-5 max-w-xl text-sm leading-6 text-zinc-400 md:text-base">Write a prompt. Your AI crew writes the script, builds the scenes, animates, narrates, and renders the film.</p></div><div className="mx-auto mt-10 max-w-4xl"><Studio/></div>
+      <div className="mx-auto mt-16 grid max-w-4xl grid-cols-2 gap-3 md:grid-cols-4">{[['01','Write a story'],['02','Design each frame'],['03','Animate & narrate'],['04','Export your film']].map(([n,t])=><div key={n} className="rounded-2xl border border-line bg-panel/70 p-4"><div className="mb-5 text-xs text-accent">{n}</div><div className="text-sm text-zinc-300">{t}</div></div>)}</div>
+      <div id="projects" className="mx-auto mt-20 max-w-4xl"><div className="mb-5 flex items-center justify-between"><div><p className="text-xs uppercase tracking-[.2em] text-zinc-500">YOUR WORKSPACE</p><h2 className="mt-2 text-2xl font-semibold">Recent projects</h2></div><Film className="text-zinc-600"/></div><History/></div>
+    </section><footer className="border-t border-line px-5 py-8 text-center text-xs text-zinc-600">Made for stories worth seeing. <ArrowDown className="ml-1 inline" size={13}/></footer>
+  </main>;
+}
